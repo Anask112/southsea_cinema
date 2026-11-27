@@ -56,5 +56,48 @@ void main() {
 
       expect(movie.formattedPrice, "£8.50");
     });
+
+    // --- ADDED FROM WORKSHEET 6 ---
+    test('creates Movie from JSON map', () {
+      final Map<String, dynamic> jsonMap = {
+        'id': 'test-json',
+        'title': 'JSON Movie',
+        'synopsis': 'A movie from a JSON file.',
+        'ageRating': 'PG',
+        'runtime': '120m',
+        'screeningTime': '18:00',
+        'ticketPrice': 12.5,
+        'posterImagePath': 'assets/images/test.png',
+      };
+
+      final Movie movie = Movie.fromJson(jsonMap);
+
+      expect(movie.id, 'test-json');
+      expect(movie.title, 'JSON Movie');
+      expect(movie.ticketPrice, 12.5);
+
+      final Map<String, dynamic> outputJson = movie.toJson();
+      expect(outputJson['id'], 'test-json');
+      expect(outputJson['title'], 'JSON Movie');
+      expect(outputJson['ticketPrice'], 12.5);
+    });
+
+    test('handles whole-number prices from JSON', () {
+      final Map<String, dynamic> jsonMap = {
+        'id': 'whole-number',
+        'title': 'Whole Number',
+        'synopsis': 'Test',
+        'ageRating': '12A',
+        'runtime': '100m',
+        'screeningTime': '19:00',
+        'ticketPrice': 15, // Notice: whole number, not 15.0
+        'posterImagePath': 'assets/images/test.png',
+      };
+
+      final Movie movie = Movie.fromJson(jsonMap);
+
+      expect(movie.ticketPrice, isA<double>());
+      expect(movie.ticketPrice, 15.0);
+    });
   });
 }
