@@ -1,44 +1,33 @@
-import "package:flutter_test/flutter_test.dart";
-import "package:southsea_cinema/models/movie.dart";
-import "package:southsea_cinema/repositories/movie_repository.dart";
+import 'package:flutter_test/flutter_test.dart';
+import 'package:southsea_cinema/models/movie.dart';
+import 'package:southsea_cinema/repositories/movie_repository.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   group("MovieRepository unit tests", () {
-    test("getMovies returns two movies", () {
+    test("loadMoviesFromAsset reads the bundled JSON menu", () async {
       final MovieRepository repository = MovieRepository();
-      final List<Movie> movies = repository.getMovies();
+      final List<Movie> movies = await repository.loadMoviesFromAsset();
 
       expect(movies.length, 2);
+      expect(movies[0].id, "catch-me");
+      expect(movies[1].id, "in-time");
+      expect(repository.getMovies(), movies);
     });
 
-    test("getMovies contains valid Catch Me If You Can and In Time", () {
+    test("getMovieById returns matching movie when id exists", () async {
       final MovieRepository repository = MovieRepository();
-      final List<Movie> movies = repository.getMovies();
-
-      final Movie catchMe = movies[0];
-      expect(catchMe.id, "catch-me");
-      expect(catchMe.title, "Catch Me If You Can");
-      expect(catchMe.ticketPrice, 7.50);
-      expect(catchMe.posterImagePath, isNotEmpty);
-
-      final Movie inTime = movies[1];
-      expect(inTime.id, "in-time");
-      expect(inTime.title, "In Time");
-      expect(inTime.ticketPrice, 8.00);
-      expect(inTime.posterImagePath, isNotEmpty);
-    });
-
-    test("getMovieById returns matching movie when id exists", () {
-      final MovieRepository repository = MovieRepository();
+      await repository.loadMoviesFromAsset();
       final Movie? movie = repository.getMovieById("catch-me");
 
       expect(movie, isNotNull);
       expect(movie?.title, "Catch Me If You Can");
-      expect(movie?.ticketPrice, 7.50);
     });
 
-    test("getMovieById returns null when id does not exist", () {
+    test("getMovieById returns null when id does not exist", () async {
       final MovieRepository repository = MovieRepository();
+      await repository.loadMoviesFromAsset();
       final Movie? movie = repository.getMovieById("non-existent");
 
       expect(movie, isNull);

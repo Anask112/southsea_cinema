@@ -7,12 +7,19 @@ void main() {
     testWidgets("App displays home page with title",
         (WidgetTester tester) async {
       await tester.pumpWidget(const SouthseaCinemaApp());
+
+      // Wait for the JSON file to finish loading
+      await tester.pumpAndSettle();
+
       expect(find.text("Southsea Cinema"), findsOneWidget);
     });
 
     testWidgets("Displays movie cards with titles and booking buttons",
         (WidgetTester tester) async {
       await tester.pumpWidget(const SouthseaCinemaApp());
+
+      // Wait for the JSON file to finish loading
+      await tester.pumpAndSettle();
 
       expect(find.text("Catch Me If You Can"), findsOneWidget);
       expect(find.text("In Time"), findsOneWidget);
