@@ -61,9 +61,9 @@ class _MovieListingState extends State<MovieListing> {
                 DropdownMenuEntry(value: 5, label: '5 tickets'),
               ],
             ),
-            ElevatedButton(
+            PrimaryButton(
+              label: 'Add to order',
               onPressed: _addToOrder,
-              child: const Text('Add to order'),
             ),
             Text(_feedbackMessage),
           ],
