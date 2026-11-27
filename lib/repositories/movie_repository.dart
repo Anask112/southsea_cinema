@@ -1,31 +1,12 @@
-import "package:southsea_cinema/models/movie.dart";
+import 'dart:convert';
+import 'package:flutter/services.dart';
+import 'package:southsea_cinema/models/movie.dart';
 
 class MovieRepository {
+  List<Movie>? _cachedMovies;
+
   List<Movie> getMovies() {
-    return [
-      Movie(
-        id: "catch-me",
-        title: "Catch Me If You Can",
-        synopsis:
-            "A young con artist charms his way across America with fake cheques.",
-        ageRating: "12A",
-        runtime: "141m",
-        screeningTime: "19:30",
-        ticketPrice: 7.50,
-        posterImagePath: "assets/images/catch-me.png",
-      ),
-      Movie(
-        id: "in-time",
-        title: "In Time",
-        synopsis:
-            "In a world where time is currency, one man fights to survive.",
-        ageRating: "12A",
-        runtime: "109m",
-        screeningTime: "20:00",
-        ticketPrice: 8.00,
-        posterImagePath: "assets/images/in-time.png",
-      ),
-    ];
+    return _cachedMovies ?? [];
   }
 
   Movie? getMovieById(String id) {
@@ -35,5 +16,23 @@ class MovieRepository {
       }
     }
     return null;
+  }
+
+  Future<List<Movie>> loadMoviesFromAsset({
+    String assetPath = 'assets/data/movies.json',
+  }) async {
+    final String jsonString = await rootBundle.loadString(assetPath);
+    final dynamic decodedData = jsonDecode(jsonString);
+    final List<dynamic> jsonList = decodedData as List<dynamic>;
+    final List<Movie> loadedMovies = [];
+
+    for (final dynamic item in jsonList) {
+      final Map<String, dynamic> itemMap = item as Map<String, dynamic>;
+      final Movie movie = Movie.fromJson(itemMap);
+      loadedMovies.add(movie);
+    }
+
+    _cachedMovies = loadedMovies;
+    return loadedMovies;
   }
 }
